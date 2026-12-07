@@ -9,14 +9,24 @@
         @foreach ($posts as $post)
             <article>
                 <header>
-                    <strong>{{ $post->user->name }}</strong>
+                    <strong><a href="{{ route('users.show', $post->user) }}">{{ $post->user->name }}</a></strong>
                     <small>{{ $post->created_at->diffForHumans() }}</small>
                 </header>
 
                 <p>{{ $post->content }}</p>
 
                 <footer>
-                    <small>Category: {{ str_replace('_', ' ', $post->category) }}</small>
+                    <small>
+                        Category: {{ str_replace('_', ' ', $post->category) }}
+                        &middot; Saved by {{ $post->saved_by_users_count }}
+                    </small>
+
+                    <form method="POST" action="{{ route('posts.save', $post) }}" style="display: inline;">
+                        @csrf
+                        <button type="submit" class="outline">
+                            {{ $savedIds->contains($post->id) ? 'Unsave' : 'Save' }}
+                        </button>
+                    </form>
 
                     @can('update', $post)
                         <a href="{{ route('posts.edit', $post) }}">Edit</a>

@@ -5,19 +5,24 @@ namespace App\Http\Controllers;
 use App\Http\Requests\PostRequest;
 use App\Models\Post;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 class PostController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $posts = Post::query()
             ->with(['user', 'comments.user'])
+            ->withCount('savedByUsers')
             ->latest()
             ->paginate(5);
 
-        return view('welcome', compact('posts'));
+        // ids of posts the logged in user has saved, so the button can say Save or Unsave
+        $savedIds = $request->user()->savedPosts()->pluck('posts.id');
+
+        return view('welcome', compact('posts', 'savedIds'));
     }
 
     public function create(): View

@@ -14,7 +14,7 @@
                 <li><a href="{{ route('posts.create') }}">New post</a></li>
             </ul>
             <ul>
-                <li>{{ auth()->user()->name }} ({{ auth()->user()->role }})</li>
+                <li><a href="{{ route('users.show', auth()->user()) }}">{{ auth()->user()->name }}</a> ({{ auth()->user()->role }})</li>
                 <li>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
