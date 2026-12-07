@@ -25,8 +25,28 @@
     </header>
 
     <main class="container">
-        <h1>Welcome to the Plane App</h1>
-        <p>You are signed in.</p>
+        <h1>Plane App feed</h1>
+
+        @if ($posts->isEmpty())
+            <p>No posts have been created yet.</p>
+        @else
+            @foreach ($posts as $post)
+                <article>
+                    <header>
+                        <strong>{{ $post->user->name }}</strong>
+                        <small>{{ $post->created_at->diffForHumans() }}</small>
+                    </header>
+
+                    <p>{{ $post->content }}</p>
+
+                    <footer>
+                        <small>Category: {{ str_replace('_', ' ', $post->category) }}</small>
+                    </footer>
+                </article>
+            @endforeach
+
+            {{ $posts->links('partials.pagination') }}
+        @endif
     </main>
 </body>
 </html>

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -9,8 +10,6 @@ Route::middleware('guest')->group(function (): void {
 });
 
 Route::middleware('auth')->group(function (): void {
-    Route::get('/', fn () => view('welcome'))->name('home');
+    Route::get('/', [PostController::class, 'index'])->name('home');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });
-
-

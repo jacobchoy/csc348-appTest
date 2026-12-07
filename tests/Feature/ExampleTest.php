@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -35,7 +36,44 @@ class ExampleTest extends TestCase
 
         $response->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
-        $this->get('/')->assertOk()->assertSee('Welcome to the Plane App');
+        $this->get('/')->assertOk()->assertSee('Plane App feed');
+    }
+
+    public function test_an_authenticated_user_can_view_posts_and_their_authors(): void
+    {
+        $user = User::factory()->create([
+            'name' => 'Ava Passenger',
+        ]);
+
+        Post::factory()->create([
+            'user_id' => $user->id,
+            'content' => 'A visible seeded post',
+            'category' => 'announcement',
+        ]);
+
+        $this->actingAs($user)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Ava Passenger')
+            ->assertSee('A visible seeded post')
+            ->assertSee('announcement');
+    }
+
+    public function test_the_post_feed_is_paginated(): void
+    {
+        $user = User::factory()->create();
+        Post::factory()->count(6)->create();
+
+        $this->actingAs($user)
+            ->get('/')
+            ->assertOk()
+            ->assertSee('Page 1 of 2')
+            ->assertSee('Next');
+
+        $this->actingAs($user)
+            ->get('/?page=2')
+            ->assertOk()
+            ->assertSee('Page 2 of 2');
     }
 
     public function test_invalid_login_credentials_are_rejected(): void
