@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ config('app.name') }}</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+</head>
+<body>
+    <header class="container">
+        <nav aria-label="Primary navigation">
+            <ul>
+                <li><a href="{{ route('home') }}"><strong>Plane App</strong></a></li>
+                <li><a href="{{ route('posts.create') }}">New post</a></li>
+            </ul>
+            <ul>
+                <li>{{ auth()->user()->name }} ({{ auth()->user()->role }})</li>
+                <li>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="secondary">Log out</button>
+                    </form>
+                </li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        @if (session('status'))
+            <p role="status"><mark>{{ session('status') }}</mark></p>
+        @endif
+
+        @yield('content')
+    </main>
+
+    <script src="{{ asset('js/comments.js') }}"></script>
+</body>
+</html>
