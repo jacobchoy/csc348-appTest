@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    'flight_data' => [
+        'url' => env('FLIGHT_DATA_URL', 'https://api.aviationstack.com/v1/flights'),
+        'key' => env('FLIGHT_DATA_KEY'),
+    ],
+
 ];

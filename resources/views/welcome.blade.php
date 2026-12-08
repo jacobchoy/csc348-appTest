@@ -3,6 +3,21 @@
 @section('content')
     <h1>Plane App feed</h1>
 
+    <article class="flight-info" aria-labelledby="flight-heading">
+        <h2 id="flight-heading">Your flight {{ auth()->user()->flight_number }}</h2>
+
+        @if ($flight)
+            <p>{{ $flight['from'] }} &rarr; {{ $flight['to'] }}</p>
+            <div class="grid">
+                <div><small class="muted">Altitude</small><br><strong>{{ $flight['altitude'] !== null ? number_format($flight['altitude']).' m' : 'Not available' }}</strong></div>
+                <div><small class="muted">Speed</small><br><strong>{{ $flight['speed'] !== null ? number_format($flight['speed']).' km/h' : 'Not available' }}</strong></div>
+                <div><small class="muted">Estimated arrival</small><br><strong>{{ $flight['eta'] ?? 'Not available' }}</strong></div>
+            </div>
+        @else
+            <p class="muted">Live flight data is not available right now.</p>
+        @endif
+    </article>
+
     @if ($posts->isEmpty())
         <p>No posts have been created yet.</p>
     @else

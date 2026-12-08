@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\PostRequest;
 use App\Models\Post;
+use App\Services\FlightDataService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -11,6 +12,11 @@ use Illuminate\View\View;
 
 class PostController extends Controller
 {
+    // laravel's service container passes this in automatically
+    public function __construct(private FlightDataService $flightData)
+    {
+    }
+
     public function index(Request $request): View
     {
         $posts = Post::query()
@@ -22,7 +28,9 @@ class PostController extends Controller
         // ids of posts the logged in user has saved, so the button can say Save or Unsave
         $savedIds = $request->user()->savedPosts()->pluck('posts.id');
 
-        return view('welcome', compact('posts', 'savedIds'));
+        $flight = $this->flightData->getFlight($request->user()->flight_number);
+
+        return view('welcome', compact('posts', 'savedIds', 'flight'));
     }
 
     public function create(): View

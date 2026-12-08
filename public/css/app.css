@@ -99,3 +99,8 @@ nav form {
 .status-out_of_service {
     background: #b3261e;
 }
+
+.flight-info h2 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+}
