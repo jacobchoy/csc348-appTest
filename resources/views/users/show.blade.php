@@ -18,6 +18,9 @@
     @forelse ($user->posts as $post)
         <article>
             <p>{{ $post->content }}</p>
+            @if ($post->image_path)
+                <img src="{{ asset('storage/'.$post->image_path) }}" alt="Image posted by {{ $user->name }}">
+            @endif
             <footer>
                 <small>
                     {{ str_replace('_', ' ', $post->category) }} &middot; {{ $post->created_at->diffForHumans() }}

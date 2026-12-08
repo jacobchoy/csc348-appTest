@@ -24,3 +24,18 @@
 @error('category')
     <small id="category-error">{{ $message }}</small>
 @enderror
+
+<label for="image">Image (optional, max 2MB)</label>
+@if (isset($post) && $post->image_path)
+    <img src="{{ asset('storage/'.$post->image_path) }}" alt="Current image for this post" style="max-height: 150px;">
+@endif
+<input
+    id="image"
+    name="image"
+    type="file"
+    accept="image/*"
+    @error('image') aria-invalid="true" aria-describedby="image-error" @enderror
+>
+@error('image')
+    <small id="image-error">{{ $message }}</small>
+@enderror

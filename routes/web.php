@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\SavedPostController;
 use App\Http\Controllers\UserController;
@@ -20,5 +21,6 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/comments/{comment}', [CommentController::class, 'update'])->name('comments.update');
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
     Route::post('/posts/{post}/save', [SavedPostController::class, 'toggle'])->name('posts.save');
+    Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });

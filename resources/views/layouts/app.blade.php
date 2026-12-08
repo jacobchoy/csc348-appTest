@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{{ config('app.name') }}</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body>
     <header class="container">
@@ -12,6 +13,14 @@
             <ul>
                 <li><a href="{{ route('home') }}"><strong>Plane App</strong></a></li>
                 <li><a href="{{ route('posts.create') }}">New post</a></li>
+                <li>
+                    <a href="{{ route('notifications.index') }}">
+                        Notifications
+                        @if ($unread = auth()->user()->unreadNotifications()->count())
+                            <mark>{{ $unread }}</mark>
+                        @endif
+                    </a>
+                </li>
             </ul>
             <ul>
                 <li><a href="{{ route('users.show', auth()->user()) }}">{{ auth()->user()->name }}</a> ({{ auth()->user()->role }})</li>

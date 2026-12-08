@@ -1,0 +1,80 @@
+/* small tweaks on top of Pico */
+
+.container {
+    max-width: 760px;
+}
+
+.muted {
+    color: var(--pico-muted-color);
+}
+
+/* smaller buttons for the header and post actions */
+nav button,
+.post-actions button,
+.post-actions [role="button"] {
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+    margin: 0;
+    width: auto;
+}
+
+nav form {
+    margin: 0;
+}
+
+.post-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.post-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.post-actions form {
+    margin: 0;
+}
+
+.post-image {
+    display: block;
+    max-height: 400px;
+    margin-bottom: 1rem;
+    border-radius: var(--pico-border-radius);
+}
+
+.comments h2 {
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+}
+
+.comment-list {
+    list-style: none;
+    padding: 0;
+}
+
+.comment-list li {
+    list-style: none;
+    margin-bottom: 0.75rem;
+}
+
+.comment-form {
+    margin-bottom: 0;
+}
+
+.comment-form fieldset {
+    margin-bottom: 0.25rem;
+}
+
+/* hides the label visually but screen readers still read it */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

@@ -17,6 +17,7 @@ class PostRequest extends FormRequest
         return [
             'content' => ['required', 'string', 'max:1000'],
             'category' => ['required', 'in:general,announcement,seat_swap'],
+            'image' => ['nullable', 'image', 'max:2048'],
         ];
     }
 }

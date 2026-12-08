@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Comment;
 use App\Models\Post;
+use App\Notifications\NewComment;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,6 +23,11 @@ class CommentController extends Controller
             'user_id' => $request->user()->id,
             'body' => $validated['body'],
         ]);
+
+        // let the post owner know, unless they commented on their own post
+        if ($post->user_id !== $request->user()->id) {
+            $post->user->notify(new NewComment($comment));
+        }
 
         // send back the rendered comment so the JS can just drop it into the page
         return response()->json([

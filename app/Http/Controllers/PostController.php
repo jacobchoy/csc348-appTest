@@ -32,7 +32,14 @@ class PostController extends Controller
 
     public function store(PostRequest $request): RedirectResponse
     {
-        $request->user()->posts()->create($request->validated());
+        $data = $request->safe()->only(['content', 'category']);
+
+        if ($request->hasFile('image')) {
+            // saves to storage/app/public/posts and gives back the path
+            $data['image_path'] = $request->file('image')->store('posts', 'public');
+        }
+
+        $request->user()->posts()->create($data);
 
         return redirect()->route('home')->with('status', 'Post created.');
     }
@@ -48,7 +55,13 @@ class PostController extends Controller
     {
         Gate::authorize('update', $post);
 
-        $post->update($request->validated());
+        $data = $request->safe()->only(['content', 'category']);
+
+        if ($request->hasFile('image')) {
+            $data['image_path'] = $request->file('image')->store('posts', 'public');
+        }
+
+        $post->update($data);
 
         return redirect()->route('home')->with('status', 'Post updated.');
     }
