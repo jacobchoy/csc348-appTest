@@ -13,6 +13,7 @@
             <ul>
                 <li><a href="{{ route('home') }}"><strong>Plane App</strong></a></li>
                 <li><a href="{{ route('posts.create') }}">New post</a></li>
+                <li><a href="{{ route('lavatories.index') }}">Lavatories</a></li>
                 <li>
                     <a href="{{ route('notifications.index') }}">
                         Notifications

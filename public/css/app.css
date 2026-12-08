@@ -78,3 +78,24 @@ nav form {
     clip: rect(0 0 0 0);
     white-space: nowrap;
 }
+
+/* lavatory status badges */
+.status {
+    padding: 0.2rem 0.7rem;
+    border-radius: 1rem;
+    font-size: 0.85rem;
+    font-weight: bold;
+    color: #fff;
+}
+
+.status-vacant {
+    background: #1e7d32;
+}
+
+.status-occupied {
+    background: #a15c00;
+}
+
+.status-out_of_service {
+    background: #b3261e;
+}

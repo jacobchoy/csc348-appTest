@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CommentController;
+use App\Http\Controllers\LavatoryController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\SavedPostController;
@@ -22,5 +23,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/users/{user}', [UserController::class, 'show'])->name('users.show');
     Route::post('/posts/{post}/save', [SavedPostController::class, 'toggle'])->name('posts.save');
     Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::get('/lavatories', [LavatoryController::class, 'index'])->name('lavatories.index');
+    Route::get('/lavatories/statuses', [LavatoryController::class, 'statuses'])->name('lavatories.statuses');
+    Route::patch('/lavatories/{lavatory}/status', [LavatoryController::class, 'updateStatus'])->name('lavatories.status');
+    Route::post('/lavatories/{lavatory}/comments', [CommentController::class, 'storeOnLavatory'])->name('lavatories.comments.store');
     Route::post('/logout', [AuthController::class, 'destroy'])->name('logout');
 });
