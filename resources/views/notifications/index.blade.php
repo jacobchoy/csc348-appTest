@@ -14,6 +14,10 @@
             </p>
             <blockquote>{{ $notification->data['comment'] }}</blockquote>
             <small class="muted">{{ $notification->created_at->diffForHumans() }}</small>
+            {{-- older notifications might not have a post_id saved --}}
+            @if (isset($notification->data['post_id']))
+                <a href="{{ route('posts.show', $notification->data['post_id']) }}" role="button" class="outline view-post">View post</a>
+            @endif
         </article>
     @empty
         <p>You have no notifications yet.</p>

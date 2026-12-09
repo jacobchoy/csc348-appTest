@@ -35,9 +35,9 @@ class FlightDataTest extends TestCase
         $user = User::factory()->create(['flight_number' => 'BA117']);
 
         $this->actingAs($user)
-            ->get('/')
+            ->get('/flight')
             ->assertOk()
-            ->assertSee('Your flight BA117')
+            ->assertSee('Flight BA117')
             ->assertSee('Heathrow')
             ->assertSee('John F Kennedy International')
             ->assertSee('10,668 m')
@@ -53,18 +53,18 @@ class FlightDataTest extends TestCase
         Http::fake(['*' => Http::response($this->fakeApiResponse(null))]);
 
         $this->actingAs(User::factory()->create())
-            ->get('/')
+            ->get('/flight')
             ->assertSee('Heathrow')
             ->assertSee('Not available');
     }
 
-    public function test_feed_still_works_when_the_api_fails(): void
+    public function test_flight_page_still_works_when_the_api_fails(): void
     {
         config(['services.flight_data.key' => 'test-key']);
         Http::fake(['*' => Http::response(['error' => 'down'], 500)]);
 
         $this->actingAs(User::factory()->create())
-            ->get('/')
+            ->get('/flight')
             ->assertOk()
             ->assertSee('Live flight data is not available right now.');
     }
@@ -75,8 +75,8 @@ class FlightDataTest extends TestCase
         Http::fake(['*' => Http::response(['data' => []])]);
         $user = User::factory()->create(['flight_number' => 'FAKE1']);
 
-        $this->actingAs($user)->get('/')->assertSee('Live flight data is not available right now.');
-        $this->actingAs($user)->get('/')->assertSee('Live flight data is not available right now.');
+        $this->actingAs($user)->get('/flight')->assertSee('Live flight data is not available right now.');
+        $this->actingAs($user)->get('/flight')->assertSee('Live flight data is not available right now.');
 
         Http::assertSentCount(1);
     }
@@ -86,7 +86,7 @@ class FlightDataTest extends TestCase
         config(['services.flight_data.key' => null]);
         Http::fake();
 
-        $this->actingAs(User::factory()->create())->get('/')->assertOk();
+        $this->actingAs(User::factory()->create())->get('/flight')->assertOk();
 
         Http::assertNothingSent();
     }
@@ -106,7 +106,7 @@ class FlightDataTest extends TestCase
         });
 
         $this->actingAs(User::factory()->create())
-            ->get('/')
+            ->get('/flight')
             ->assertSee('Mock Airport');
     }
 }

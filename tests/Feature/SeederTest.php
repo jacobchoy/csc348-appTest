@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Comment;
 use App\Models\Lavatory;
+use App\Models\LavatoryBooking;
 use App\Models\Post;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,8 +34,19 @@ class SeederTest extends TestCase
         $this->assertGreaterThan(0, $passenger->savedPosts()->count());
         $this->assertGreaterThan(0, $passenger->unreadNotifications()->count());
 
-        $this->assertSame(3, Post::whereNotNull('image_path')->count());
-        Storage::disk('public')->assertExists(Post::whereNotNull('image_path')->first()->image_path);
+        // every post written in demo-content.php gets created
+        $content = require database_path('seeders/demo-content.php');
+        $expected = count($content['posts']) + count($content['passenger_posts']) + count($content['attendant_posts']);
+        $this->assertSame($expected, Post::count());
+        $this->assertSame($content['passenger']['name'], $passenger->name);
+
+        // some posts show the seat and some are anonymous
+        $this->assertGreaterThan(0, Post::where('show_seat', true)->count());
+        $this->assertGreaterThan(0, Post::where('show_seat', false)->count());
+
+        // other people have bookings, the passenger is left free to book
+        $this->assertGreaterThan(0, LavatoryBooking::count());
+        $this->assertSame(0, $passenger->lavatoryBookings()->count());
 
         $this->assertSame(4, Lavatory::count());
         $this->assertGreaterThan(0, Comment::where('commentable_type', Lavatory::class)->count());
@@ -57,6 +69,7 @@ class SeederTest extends TestCase
             $this->actingAs($user)->get('/lavatories')->assertOk();
             $this->actingAs($user)->get("/users/{$user->id}")->assertOk();
             $this->actingAs($user)->get('/notifications')->assertOk();
+            $this->actingAs($user)->get('/flight')->assertOk();
         }
     }
 }

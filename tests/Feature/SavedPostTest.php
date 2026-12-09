@@ -49,6 +49,20 @@ class SavedPostTest extends TestCase
             ->assertSee($post->user->name);
     }
 
+    public function test_you_cannot_see_someone_elses_saved_posts(): void
+    {
+        $owner = User::factory()->create();
+        $visitor = User::factory()->create();
+        $post = Post::factory()->create(['content' => 'Secretly saved']);
+        $owner->savedPosts()->attach($post->id);
+
+        $this->actingAs($visitor)
+            ->get("/users/{$owner->id}")
+            ->assertOk()
+            ->assertDontSee('Saved posts')
+            ->assertDontSee('Secretly saved');
+    }
+
     public function test_guests_cannot_save_posts(): void
     {
         $post = Post::factory()->create();

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Comment;
 use App\Models\Lavatory;
+use App\Models\LavatoryBooking;
 use App\Models\LavatoryLog;
 use App\Models\Post;
 use App\Models\Profile;
@@ -11,76 +12,121 @@ use App\Models\User;
 use App\Notifications\NewComment;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\File;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 class DatabaseSeeder extends Seeder
 {
+    // used to alternate which posts show the seat
+    private int $postCount = 0;
+
     public function run(): void
     {
-        // the two demo accounts, both on a real flight so the flight card shows live data
-        $passenger = User::factory()->create([
-            'name' => 'Alex Passenger',
-            'email' => 'passenger@test.test',
-            'password' => Hash::make('123'),
-            'role' => 'passenger',
-            'flight_number' => config('services.flight_data.demo_flight'),
-            'seat_number' => '14A',
-        ]);
+        // all the text comes from this file so it's easy to change
+        $content = require database_path('seeders/demo-content.php');
 
-        $attendant = User::factory()->create([
-            'name' => 'Sam Attendant',
-            'email' => 'attendant@test.test',
-            'password' => Hash::make('123'),
-            'role' => 'attendant',
-            'flight_number' => config('services.flight_data.demo_flight'),
-            'seat_number' => 'Crew',
-        ]);
+        $passenger = $this->makeUser($content['passenger'], 'passenger@test.test', 'passenger', '14A');
+        $attendant = $this->makeUser($content['attendant'], 'attendant@test.test', 'attendant', 'J1');
 
-        $others = User::factory(10)->create();
+        $others = collect($content['other_users'])->map(function (array $person, int $i) {
+            // random seat like 23F
+            $seat = rand(1, 30).fake()->randomElement(['A', 'B', 'C', 'D', 'E', 'F']);
+
+            return $this->makeUser($person, "user{$i}@test.test", 'passenger', $seat);
+        });
+
         $users = $others->concat([$passenger, $attendant]);
-        $users->each(fn (User $user) => Profile::factory()->create(['user_id' => $user->id]));
 
-        // posts from random people, plus a few from the demo accounts
-        $posts = Post::factory(12)->create(['user_id' => fn () => $others->random()->id]);
-        $posts->push(Post::factory()->create([
-            'user_id' => $attendant->id,
-            'category' => 'announcement',
-            'content' => 'We will be starting the meal service in about 20 minutes. Please let us know about any allergies.',
-        ]));
-        $passengerPosts = Post::factory(2)->create(['user_id' => $passenger->id]);
+        // posts, spread out over the last few hours so the feed order looks real
+        $posts = collect();
+        foreach ($content['posts'] as $post) {
+            $posts->push($this->makePost($others->random(), $post));
+        }
+        foreach ($content['attendant_posts'] as $post) {
+            $posts->push($this->makePost($attendant, $post));
+        }
+        $passengerPosts = collect($content['passenger_posts'])->map(fn (array $post) => $this->makePost($passenger, $post));
         $posts = $posts->concat($passengerPosts);
 
         $this->addImages($posts);
 
-        $posts->each(function (Post $post) use ($users): void {
-            $post->savedByUsers()->attach($users->random(rand(0, 3))->pluck('id'));
+        $posts->each(function (Post $post) use ($users, $content): void {
+            $post->savedByUsers()->attach($users->random(rand(0, min(3, $users->count())))->pluck('id'));
+            $post->likedByUsers()->attach($users->random(rand(0, min(5, $users->count())))->pluck('id'));
 
-            Comment::factory(rand(0, 3))->create([
-                'user_id' => fn () => $users->random()->id,
-                'commentable_id' => $post->id,
-                'commentable_type' => Post::class,
-            ]);
+            $commentCount = rand(1, 4);
+            for ($i = 0; $i < $commentCount; $i++) {
+                $post->comments()->create([
+                    'user_id' => $users->random()->id,
+                    'body' => fake()->randomElement($content['comments']),
+                ]);
+            }
         });
 
         // the passenger has saved a couple of posts so the profile page has something to show
-        $passenger->savedPosts()->syncWithoutDetaching($posts->random(2)->pluck('id'));
+        $passenger->savedPosts()->syncWithoutDetaching($posts->random(min(2, $posts->count()))->pluck('id'));
 
         // comments on the passenger's posts with notifications, so the badge shows after login
-        $passengerPosts->each(function (Post $post) use ($others): void {
-            $comment = Comment::factory()->create([
+        $passengerPosts->each(function (Post $post) use ($others, $content): void {
+            $comment = $post->comments()->create([
                 'user_id' => $others->random()->id,
-                'commentable_id' => $post->id,
-                'commentable_type' => Post::class,
+                'body' => fake()->randomElement($content['comments']),
             ]);
 
             $post->user->notify(new NewComment($comment));
         });
 
-        $this->seedLavatories($users, $attendant);
+        $this->seedLavatories($users, $attendant, $content['lavatory_comments']);
+        $this->seedBookings($others);
     }
 
-    private function seedLavatories($users, User $attendant): void
+    // a few bookings by other people, the passenger is left free to book one in the demo
+    private function seedBookings(Collection $others): void
+    {
+        $slots = LavatoryBooking::upcomingSlots();
+
+        Lavatory::where('status', '!=', 'out_of_service')->get()->each(function (Lavatory $lavatory) use ($others, $slots): void {
+            foreach ([1, 3] as $slot) {
+                $lavatory->bookings()->create([
+                    'user_id' => $others->random()->id,
+                    'booked_for' => $slots[$slot],
+                ]);
+            }
+        });
+    }
+
+    private function makeUser(array $person, string $email, string $role, string $seat): User
+    {
+        $user = User::factory()->create([
+            'name' => $person['name'],
+            'email' => $email,
+            'password' => Hash::make('123'),
+            'role' => $role,
+            'seat_number' => $seat,
+            // everyone is on the same real flight so the flight page shows live data
+            'flight_number' => config('services.flight_data.demo_flight'),
+        ]);
+
+        Profile::create(['user_id' => $user->id, 'bio' => $person['bio']]);
+
+        return $user;
+    }
+
+    private function makePost(User $user, array $post): Post
+    {
+        // factory() so created_at can be set, create() would ignore it
+        return Post::factory()->create([
+            'user_id' => $user->id,
+            'category' => $post['category'],
+            'content' => $post['content'],
+            // every other post shows the seat so you see both in the feed
+            'show_seat' => $this->postCount++ % 2 === 0,
+            'created_at' => now()->subMinutes(rand(5, 360)),
+        ]);
+    }
+
+    private function seedLavatories(Collection $users, User $attendant, array $comments): void
     {
         $lavatories = collect([
             ['location' => 'Front-One', 'status' => 'vacant', 'gender_type' => 'unisex'],
@@ -89,7 +135,7 @@ class DatabaseSeeder extends Seeder
             ['location' => 'Rear-One', 'status' => 'out_of_service', 'gender_type' => 'unisex'],
         ])->map(fn (array $data) => Lavatory::create($data));
 
-        $lavatories->each(function (Lavatory $lavatory) use ($users, $attendant): void {
+        $lavatories->each(function (Lavatory $lavatory) use ($users, $attendant, $comments): void {
             // some older logs, then a final one that matches the current status
             LavatoryLog::factory(2)->create([
                 'lavatory_id' => $lavatory->id,
@@ -104,26 +150,26 @@ class DatabaseSeeder extends Seeder
                 'wait_time_minutes' => $lavatory->status === 'occupied' ? rand(3, 10) : 0,
             ]);
 
-            Comment::factory(rand(1, 2))->create([
-                'user_id' => fn () => $users->random()->id,
-                'commentable_id' => $lavatory->id,
-                'commentable_type' => Lavatory::class,
-                'body' => fn () => fake()->randomElement([
-                    'Out of hand soap in here.',
-                    'Queue was about 5 people a minute ago.',
-                    'Very clean, thanks crew!',
-                    'The lock is a bit stiff.',
-                ]),
-            ]);
+            $commentCount = rand(1, 3);
+            for ($i = 0; $i < $commentCount; $i++) {
+                $lavatory->comments()->create([
+                    'user_id' => $users->random()->id,
+                    'body' => fake()->randomElement($comments),
+                ]);
+            }
         });
     }
 
-    // copies the demo pictures into storage and puts them on a few posts
-    private function addImages($posts): void
+    // copies your pictures from database/seeders/images onto the first few posts
+    private function addImages(Collection $posts): void
     {
-        $images = glob(database_path('seeders/images/*.png'));
+        $images = glob(database_path('seeders/images/*.{png,jpg,jpeg}'), GLOB_BRACE);
 
         foreach ($images as $index => $image) {
+            if (! isset($posts[$index])) {
+                break;
+            }
+
             $path = Storage::disk('public')->putFile('posts', new File($image));
             $posts[$index]->update(['image_path' => $path]);
         }

@@ -21,6 +21,7 @@ class NewComment extends Notification
     public function toArray(object $notifiable): array
     {
         return [
+            'post_id' => $this->comment->commentable_id,
             'commenter_id' => $this->comment->user->id,
             'commenter_name' => $this->comment->user->name,
             'post_preview' => Str::limit($this->comment->commentable->content, 40),

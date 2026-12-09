@@ -36,7 +36,7 @@ class ExampleTest extends TestCase
 
         $response->assertRedirect('/');
         $this->assertAuthenticatedAs($user);
-        $this->get('/')->assertOk()->assertSee('Plane App feed');
+        $this->get('/')->assertOk()->assertSee(config('app.name').' feed');
     }
 
     public function test_an_authenticated_user_can_view_posts_and_their_authors(): void
@@ -62,7 +62,8 @@ class ExampleTest extends TestCase
     public function test_the_post_feed_is_paginated(): void
     {
         $user = User::factory()->create();
-        Post::factory()->count(6)->create();
+        // 7 per page, so 8 posts makes 2 pages
+        Post::factory()->count(8)->create();
 
         $this->actingAs($user)
             ->get('/')

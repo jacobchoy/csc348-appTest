@@ -28,6 +28,11 @@ class Lavatory extends Model
         return $this->hasMany(LavatoryLog::class);
     }
 
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(LavatoryBooking::class);
+    }
+
     // just the newest log, used for the current wait time
     public function latestLog(): HasOne
     {

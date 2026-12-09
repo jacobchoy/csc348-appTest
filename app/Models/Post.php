@@ -19,7 +19,16 @@ class Post extends Model
         'content',
         'category',
         'image_path',
+        'show_seat',
     ];
+
+    protected function casts(): array
+    {
+        // sqlite stores this as 1 or 0, so turn it back into true/false
+        return [
+            'show_seat' => 'boolean',
+        ];
+    }
 
     /**
      * Get post owner
@@ -37,5 +46,10 @@ class Post extends Model
     public function savedByUsers(): BelongsToMany
     {
         return $this->belongsToMany(User::class, 'post_user')->withTimestamps();
+    }
+
+    public function likedByUsers(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class, 'post_likes')->withTimestamps();
     }
 }

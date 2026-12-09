@@ -39,3 +39,14 @@
 @error('image')
     <small id="image-error">{{ $message }}</small>
 @enderror
+
+<label>
+    <input
+        type="checkbox"
+        name="show_seat"
+        value="1"
+        @checked(old('show_seat', $post->show_seat ?? false))
+    >
+    {{-- when editing, it's the post author's seat (an attendant might be editing it) --}}
+    Show seat number ({{ isset($post) ? $post->user->seat_number : auth()->user()->seat_number }}) on this post. Leave unticked to stay anonymous.
+</label>

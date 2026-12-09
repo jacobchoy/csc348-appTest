@@ -1,25 +1,141 @@
 /* small tweaks on top of Pico */
 
+/* dark grey theme with yellow accents */
+[data-theme="dark"] {
+    --pico-background-color: #1c1d20;
+    --pico-color: #e6e6e6;
+    --pico-h1-color: #ffffff;
+    --pico-h2-color: #f2f2f2;
+    --pico-muted-color: #b4b8bf;
+    --pico-muted-border-color: #44464d;
+    --pico-card-background-color: #26272b;
+    --pico-card-sectioning-background-color: #202124;
+    --pico-primary: #f5c518;
+    --pico-primary-background: #f5c518;
+    --pico-primary-border: #f5c518;
+    --pico-primary-inverse: #1c1d20;
+    --pico-primary-hover: #ffd84d;
+    --pico-primary-hover-background: #ffd84d;
+    --pico-primary-hover-border: #ffd84d;
+    --pico-primary-underline: rgba(245, 197, 24, 0.5);
+    --pico-primary-focus: rgba(245, 197, 24, 0.4);
+    --pico-secondary-background: #4a4c53;
+    --pico-secondary-border: #4a4c53;
+    --pico-secondary-inverse: #ffffff;
+    --pico-form-element-background-color: #1c1d20;
+    --pico-form-element-border-color: #55575e;
+    --pico-form-element-color: #e6e6e6;
+    --pico-mark-background-color: #f5c518;
+    --pico-mark-color: #1c1d20;
+}
+
 .container {
-    max-width: 760px;
+    max-width: 900px;
 }
 
 .muted {
     color: var(--pico-muted-color);
 }
 
+article {
+    border: 1px solid var(--pico-muted-border-color);
+}
+
+/* header */
+.site-header {
+    padding-top: 1rem;
+    padding-bottom: 0.5rem;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.brand {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-decoration: none;
+    color: var(--pico-primary);
+}
+
+.topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.topbar-user form {
+    margin: 0;
+}
+
+/* the row of tabs, all the same width */
+.tabs {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 0.5rem;
+}
+
+.tab {
+    display: block;
+    padding: 0.6rem 0.25rem;
+    text-align: center;
+    white-space: nowrap;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--pico-primary);
+    background: var(--pico-card-background-color);
+    border: 2px solid var(--pico-primary);
+    border-radius: var(--pico-border-radius);
+}
+
+.tab:hover {
+    background: #33343a;
+}
+
+/* the page you're on */
+.tab[aria-current="page"] {
+    background: var(--pico-primary);
+    color: var(--pico-primary-inverse);
+}
+
+/* on small screens show the tabs in two rows */
+@media (max-width: 700px) {
+    .tabs {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+.badge {
+    display: inline-block;
+    min-width: 1.4rem;
+    padding: 0 0.4rem;
+    border-radius: 1rem;
+    background: #b3261e;
+    color: #ffffff;
+    font-size: 0.8rem;
+}
+
+.flash {
+    padding: 0.75rem 1rem;
+    border-radius: var(--pico-border-radius);
+    background: #1f3a26;
+    border: 1px solid #3fa55b;
+    color: #c9f0d3;
+}
+
 /* smaller buttons for the header and post actions */
-nav button,
+.topbar-user button,
 .post-actions button,
 .post-actions [role="button"] {
     padding: 0.3rem 0.8rem;
     font-size: 0.85rem;
     margin: 0;
     width: auto;
-}
-
-nav form {
-    margin: 0;
 }
 
 .post-header {
@@ -100,7 +216,75 @@ nav form {
     background: #b3261e;
 }
 
-.flight-info h2 {
-    font-size: 1.1rem;
+/* flight info page */
+.flight-route {
+    font-size: 1.3rem;
+}
+
+.flight-stat {
+    font-size: 1.5rem;
+}
+
+/* marks the flight attendant so it's obvious who the crew are */
+.crew-badge {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    margin-left: 0.3rem;
+    border-radius: 1rem;
+    background: #5b2a86;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: bold;
+    vertical-align: middle;
+}
+
+h1 .crew-badge {
+    font-size: 1rem;
+}
+
+.crew-post {
+    border-left: 6px solid #9b59d0;
+}
+
+/* same "View post" button on notifications and the profile page */
+.view-post {
+    display: inline-block;
+    margin-left: 1rem;
+    padding: 0.3rem 0.8rem;
+    font-size: 0.85rem;
+}
+
+/* lavatory bookings */
+.bookings h2 {
+    font-size: 1rem;
     margin-bottom: 0.5rem;
+}
+
+.booking-list {
+    padding: 0;
+}
+
+.booking-list li {
+    list-style: none;
+    margin-bottom: 0.4rem;
+}
+
+.inline-form {
+    display: inline;
+    margin: 0;
+}
+
+.inline-form button {
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
+    width: auto;
+    margin: 0 0 0 0.5rem;
+}
+
+.error-box {
+    padding: 0.75rem 1rem;
+    border-radius: var(--pico-border-radius);
+    background: #3d1f1d;
+    border: 1px solid #e0574d;
+    color: #ffd6d2;
 }

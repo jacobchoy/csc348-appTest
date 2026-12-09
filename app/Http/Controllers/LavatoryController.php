@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Lavatory;
+use App\Models\LavatoryBooking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,11 +14,17 @@ class LavatoryController extends Controller
 {
     public function index(): View
     {
-        $lavatories = Lavatory::with(['latestLog', 'comments.user'])
+        $lavatories = Lavatory::with([
+            'latestLog',
+            'comments.user',
+            'bookings' => fn ($query) => $query->where('booked_for', '>=', now())->orderBy('booked_for'),
+        ])
             ->orderBy('location')
             ->get();
 
-        return view('lavatories.index', compact('lavatories'));
+        $slots = LavatoryBooking::upcomingSlots();
+
+        return view('lavatories.index', compact('lavatories', 'slots'));
     }
 
     // the lavatory page calls this every few seconds to keep the statuses up to date

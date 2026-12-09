@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1>{{ $user->name }}</h1>
+    <h1>{{ $user->name }} @include('partials.crew-badge', ['user' => $user])</h1>
 
     <article>
         <p>{{ $user->profile?->bio ?? 'This user has not written a bio yet.' }}</p>
@@ -25,6 +25,7 @@
                 <small>
                     {{ str_replace('_', ' ', $post->category) }} &middot; {{ $post->created_at->diffForHumans() }}
                 </small>
+                <a href="{{ route('posts.show', $post) }}" role="button" class="outline view-post">View post</a>
             </footer>
         </article>
     @empty
@@ -40,9 +41,9 @@
                 <small>
                     {{-- comments can be on a post or a lavatory --}}
                     @if ($comment->commentable instanceof \App\Models\Post)
-                        On a post: "{{ Str::limit($comment->commentable->content, 50) }}"
+                        On a post: <a href="{{ route('posts.show', $comment->commentable) }}">"{{ Str::limit($comment->commentable->content, 50) }}"</a>
                     @else
-                        On lavatory {{ $comment->commentable->location }}
+                        On lavatory <a href="{{ route('lavatories.index') }}">{{ $comment->commentable->location }}</a>
                     @endif
                     &middot; {{ $comment->created_at->diffForHumans() }}
                 </small>
@@ -52,19 +53,22 @@
         <p>No comments yet.</p>
     @endforelse
 
-    <h2>Saved posts ({{ $user->savedPosts->count() }})</h2>
+    @if ($isOwnProfile)
+        <h2>Saved posts ({{ $user->savedPosts->count() }})</h2>
 
-    @forelse ($user->savedPosts as $post)
-        <article>
-            <p>{{ $post->content }}</p>
-            <footer>
-                <small>
-                    By <a href="{{ route('users.show', $post->user) }}">{{ $post->user->name }}</a>
-                    &middot; saved {{ $post->pivot->created_at->diffForHumans() }}
-                </small>
-            </footer>
-        </article>
-    @empty
-        <p>No saved posts yet.</p>
-    @endforelse
+        @forelse ($user->savedPosts as $post)
+            <article>
+                <p>{{ $post->content }}</p>
+                <footer>
+                    <small>
+                        By <a href="{{ route('users.show', $post->user) }}">{{ $post->user->name }}</a>
+                        &middot; saved {{ $post->pivot->created_at->diffForHumans() }}
+                    </small>
+                    <a href="{{ route('posts.show', $post) }}" role="button" class="outline view-post">View post</a>
+                </footer>
+            </article>
+        @empty
+            <p>No saved posts yet.</p>
+        @endforelse
+    @endif
 @endsection

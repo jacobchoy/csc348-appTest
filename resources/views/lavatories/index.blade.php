@@ -5,6 +5,10 @@
     <p class="muted">Statuses update automatically every 5 seconds.</p>
     <p id="poll-error" role="alert"></p>
 
+    @error('booked_for')
+        <p class="error-box" role="alert">{{ $message }}</p>
+    @enderror
+
     <div id="lavatory-list" data-statuses-url="{{ route('lavatories.statuses') }}">
     @foreach ($lavatories as $lavatory)
         <article data-lavatory-id="{{ $lavatory->id }}">
@@ -48,6 +52,8 @@
                     </fieldset>
                 </form>
             @endcan
+
+            @include('lavatories.bookings')
 
             <footer>
                 @include('comments.section', [

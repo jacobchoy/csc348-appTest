@@ -54,6 +54,18 @@ class NotificationTest extends TestCase
         $this->assertSame(0, $owner->unreadNotifications()->count());
     }
 
+    public function test_notification_links_to_the_post(): void
+    {
+        $post = Post::factory()->create();
+        $commenter = User::factory()->create();
+
+        $this->actingAs($commenter)->postJson("/posts/{$post->id}/comments", ['body' => 'Look at this']);
+
+        $this->actingAs($post->user)
+            ->get('/notifications')
+            ->assertSee(route('posts.show', $post));
+    }
+
     public function test_unread_count_shows_in_the_header(): void
     {
         $post = Post::factory()->create();
@@ -63,6 +75,6 @@ class NotificationTest extends TestCase
 
         $this->actingAs($post->user)
             ->get('/')
-            ->assertSee('<mark>1</mark>', false);
+            ->assertSee('<span class="badge">1</span>', false);
     }
 }

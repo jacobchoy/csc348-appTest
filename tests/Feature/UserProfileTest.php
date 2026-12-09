@@ -48,6 +48,23 @@ class UserProfileTest extends TestCase
             ->assertSee('Rear-One');
     }
 
+    public function test_profile_posts_and_comments_link_to_the_full_post(): void
+    {
+        $user = User::factory()->create();
+        $ownPost = Post::factory()->create(['user_id' => $user->id]);
+        $otherPost = Post::factory()->create();
+        Comment::factory()->create([
+            'user_id' => $user->id,
+            'commentable_id' => $otherPost->id,
+            'commentable_type' => Post::class,
+        ]);
+
+        $this->actingAs($user)
+            ->get("/users/{$user->id}")
+            ->assertSee(route('posts.show', $ownPost))
+            ->assertSee(route('posts.show', $otherPost));
+    }
+
     public function test_author_names_link_to_their_profile(): void
     {
         $post = Post::factory()->create();

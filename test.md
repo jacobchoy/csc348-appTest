@@ -1,11 +1,11 @@
 ---
 name: csc348
-description: Guidance for the CSC348 Web Application Development coursework and the Plane App Laravel project.
+description: Guidance for the CSC348 Web Application Development coursework and the Cabin Chatter Laravel project.
 ---
 
 # CSC348 Web Application Development
 
-This document is the working reference for the CSC348 coursework and the Plane App. Use it to guide implementation, testing, evidence collection, and submission preparation.
+This document is the working reference for the CSC348 coursework and the Cabin Chatter. Use it to guide implementation, testing, evidence collection, and submission preparation.
 
 ##
 
@@ -148,9 +148,9 @@ Create a small Laravel web application in which:
 - Different user groups have different permissions.
 - The application demonstrates the skills required by the marking scheme.
 
-The chosen project is the **Plane App**, an in-flight passenger utility and social networking application.
+The chosen project is the **Cabin Chatter**, an in-flight passenger utility and social networking application.
 
-## Plane App concept
+## Cabin Chatter concept
 
 The app allows passengers to:
 
@@ -314,7 +314,7 @@ The service should:
 3. Be injected into a controller or other application service.
 4. Handle configuration through environment variables.
 5. Expose useful data to the application without leaking HTTP implementation details into views.
-6. Display flight information in the application navigation or another visible Plane App area.
+6. Display flight information in the application navigation or another visible Cabin Chatter area.
 
 Possible providers include AviationStack, FlightAware, or a simulated mock API when external access is unavailable. The implementation and PDF must clearly explain dependency injection and the service-container design.
 

@@ -53,6 +53,16 @@ class User extends Authenticatable
         return $this->belongsToMany(Post::class, 'post_user')->withTimestamps();
     }
 
+    public function likedPosts(): BelongsToMany
+    {
+        return $this->belongsToMany(Post::class, 'post_likes')->withTimestamps();
+    }
+
+    public function lavatoryBookings(): HasMany
+    {
+        return $this->hasMany(LavatoryBooking::class);
+    }
+
     /**
      * get the user lavatory logs
      */

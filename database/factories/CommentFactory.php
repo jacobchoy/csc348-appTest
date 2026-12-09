@@ -15,16 +15,7 @@ class CommentFactory extends Factory
     {
         return [
             'user_id' => User::factory(),
-            'body' => fake()->randomElement([
-                'Same here!',
-                'Thanks for the tip.',
-                'I can help with that, I am in 22C.',
-                'Totally agree.',
-                'Ask the crew, they were really helpful earlier.',
-                'Ha, I noticed that too.',
-                'Not sure, but let me know if you find out!',
-                'There was a bit of a queue earlier.',
-            ]),
+            'body' => fake()->sentence(),
         ];
     }
 }
