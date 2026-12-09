@@ -1,7 +1,24 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1>Flight {{ auth()->user()->flight_number ?? 'unknown' }}</h1>
+    <h1>Flight {{ $flightNumber ?? 'unknown' }}</h1>
+
+    @if ($searched)
+        <p><a href="{{ route('flight.show') }}">&larr; Back to our flight</a></p>
+    @else
+        <p class="muted">This is the flight you're on.</p>
+    @endif
+
+    <form method="GET" action="{{ route('flight.show') }}" role="search">
+        <label for="code">Look up another flight</label>
+        <fieldset role="group">
+            <input id="code" name="code" type="text" placeholder="e.g. BA117" value="{{ $searched }}" maxlength="8" @error('code') aria-invalid="true" aria-describedby="code-error" @enderror>
+            <button type="submit">Search</button>
+        </fieldset>
+        @error('code')
+            <small id="code-error">{{ $message }}</small>
+        @enderror
+    </form>
 
     <article>
         @if ($flight)
@@ -22,7 +39,11 @@
                 </div>
             </div>
         @else
-            <p>Live flight data is not available right now.</p>
+            @if ($searched)
+                <p>We couldn't find flight {{ $searched }}. Check the code and try again.</p>
+            @else
+                <p>Live flight data is not available right now.</p>
+            @endif
         @endif
 
         <footer>

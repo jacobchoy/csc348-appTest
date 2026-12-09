@@ -15,8 +15,16 @@ class FlightController extends Controller
 
     public function show(Request $request): View
     {
-        $flight = $this->flightData->getFlight($request->user()->flight_number);
+        $request->validate([
+            'code' => ['nullable', 'alpha_num', 'max:8'],
+        ]);
 
-        return view('flight.show', compact('flight'));
+        // show the searched flight, otherwise the one the user is on
+        $searched = $request->filled('code') ? strtoupper($request->code) : null;
+        $flightNumber = $searched ?? $request->user()->flight_number;
+
+        $flight = $this->flightData->getFlight($flightNumber);
+
+        return view('flight.show', compact('flight', 'flightNumber', 'searched'));
     }
 }

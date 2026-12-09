@@ -109,4 +109,48 @@ class FlightDataTest extends TestCase
             ->get('/flight')
             ->assertSee('Mock Airport');
     }
+
+    public function test_user_can_search_for_another_flight(): void
+    {
+        config(['services.flight_data.key' => 'test-key']);
+        Http::fake(['*' => Http::response($this->fakeApiResponse())]);
+
+        $this->actingAs(User::factory()->create(['flight_number' => 'BA117']))
+            ->get('/flight?code=aa100')
+            ->assertOk()
+            ->assertSee('Flight AA100')
+            ->assertSee('Back to our flight');
+
+        Http::assertSent(fn (Request $request) => $request['flight_iata'] === 'AA100');
+    }
+
+    public function test_searching_a_flight_that_does_not_exist_shows_a_message(): void
+    {
+        config(['services.flight_data.key' => 'test-key']);
+        Http::fake(['*' => Http::response(['data' => []])]);
+
+        $this->actingAs(User::factory()->create())
+            ->get('/flight?code=ZZ999')
+            ->assertSee("We couldn't find flight ZZ999", false);
+    }
+
+    public function test_flight_code_must_be_letters_and_numbers(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get('/flight?code=BA-117!')
+            ->assertSessionHasErrors('code');
+    }
+
+    public function test_random_active_flight_picks_a_plane_with_live_data(): void
+    {
+        config(['services.flight_data.key' => 'test-key']);
+        Http::fake(['*' => Http::response(['data' => [
+            ['flight' => ['iata' => 'LANDED1'], 'live' => null],
+            ['flight' => ['iata' => 'UA900'], 'live' => ['altitude' => 11000]],
+        ]])]);
+
+        $this->assertSame('UA900', app(FlightDataService::class)->randomActiveFlight());
+
+        Http::assertSent(fn (Request $request) => $request['flight_status'] === 'active');
+    }
 }

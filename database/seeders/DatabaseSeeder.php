@@ -10,6 +10,7 @@ use App\Models\Post;
 use App\Models\Profile;
 use App\Models\User;
 use App\Notifications\NewComment;
+use App\Services\FlightDataService;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\File;
 use Illuminate\Support\Collection;
@@ -21,8 +22,13 @@ class DatabaseSeeder extends Seeder
     // used to alternate which posts show the seat
     private int $postCount = 0;
 
-    public function run(): void
+    private string $flightNumber;
+
+    public function run(FlightDataService $flightData): void
     {
+        // grab a real plane in the air right now, or use the one in .env if the api isn't set up
+        $this->flightNumber = $flightData->randomActiveFlight() ?? config('services.flight_data.demo_flight');
+
         // all the text comes from this file so it's easy to change
         $content = require database_path('seeders/demo-content.php');
 
@@ -104,8 +110,8 @@ class DatabaseSeeder extends Seeder
             'password' => Hash::make('123'),
             'role' => $role,
             'seat_number' => $seat,
-            // everyone is on the same real flight so the flight page shows live data
-            'flight_number' => config('services.flight_data.demo_flight'),
+            // everyone is on the same flight
+            'flight_number' => $this->flightNumber,
         ]);
 
         Profile::create(['user_id' => $user->id, 'bio' => $person['bio']]);

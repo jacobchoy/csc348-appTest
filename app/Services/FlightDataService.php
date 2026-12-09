@@ -54,4 +54,27 @@ class FlightDataService
 
         return $flight ?: null;
     }
+
+    // picks a random plane that's in the air right now, used by the seeder as our flight
+    public function randomActiveFlight(): ?string
+    {
+        if (! $this->key) {
+            return null;
+        }
+
+        try {
+            $response = Http::timeout(5)->get($this->url, [
+                'access_key' => $this->key,
+                'flight_status' => 'active',
+            ]);
+        } catch (\Exception $e) {
+            return null;
+        }
+
+        // only keep flights that have a code and live position data
+        $flights = collect($response->json('data', []))
+            ->filter(fn ($flight) => ! empty($flight['flight']['iata']) && ! empty($flight['live']));
+
+        return $flights->isEmpty() ? null : $flights->random()['flight']['iata'];
+    }
 }
